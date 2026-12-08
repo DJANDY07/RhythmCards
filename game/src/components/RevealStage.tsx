@@ -5,6 +5,7 @@ import { previewPlayer } from "../media/audioPlayer";
 import { bgmPlayer } from "../media/bgmPlayer";
 import {
   releasePreloadedAssets,
+  resolveCoverUrl,
   runPreloadGate,
   type PreloadProgress,
 } from "../media/preloader";
@@ -455,10 +456,8 @@ export function RevealStage({
   }, [pending.cards, pending.revealedCount, catalog.cards, currentIdx, phase]);
 
   const urBackdropSrc =
-    currentPullCard?.tier === "UR" &&
-    (phase === "countdown" || phase === "focus") &&
-    currentAsset?.coverMode === "image"
-      ? currentAsset.coverSrc
+    currentPullCard?.tier === "UR" && (phase === "countdown" || phase === "focus")
+      ? currentAsset?.coverSrc || (currentCard ? resolveCoverUrl(currentCard.cover) : null)
       : null;
 
   const inCardSequence =

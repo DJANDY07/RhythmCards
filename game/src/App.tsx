@@ -94,6 +94,8 @@ export default function App() {
   const [collections, setCollections] = useState<GameCollections | null>(null);
   const [achievements, setAchievements] = useState<GameAchievements | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadSlow, setLoadSlow] = useState(false);
+  const [reloadTick, setReloadTick] = useState(0);
 
   const [save, setSave] = useState<SaveState>(() => {
     const loaded = loadSaveFromStorage(PARAMS);
@@ -162,22 +164,32 @@ export default function App() {
   // Fetch exported game-catalog.json, game-collections.json, and game-achievements.json
   useEffect(() => {
     let active = true;
+    setLoadError(null);
+    setLoadSlow(false);
+    const ctrl = new AbortController();
+    const slowTimer = window.setTimeout(() => {
+      if (active) setLoadSlow(true);
+    }, 5000);
+    const abortTimer = window.setTimeout(() => ctrl.abort(), 35_000);
+
     Promise.all([
-      fetch(resolveDataUrl("game-catalog.json")).then((r) => {
+      fetch(resolveDataUrl("game-catalog.json"), { signal: ctrl.signal }).then((r) => {
         if (!r.ok) throw new Error(`加载曲库失败 (HTTP ${r.status})`);
         return r.json() as Promise<GameCatalog>;
       }),
-      fetch(resolveDataUrl("game-collections.json")).then((r) => {
+      fetch(resolveDataUrl("game-collections.json"), { signal: ctrl.signal }).then((r) => {
         if (!r.ok) throw new Error(`加载收集组合失败 (HTTP ${r.status})`);
         return r.json() as Promise<GameCollections>;
       }),
-      fetch(resolveDataUrl("game-achievements.json")).then((r) => {
+      fetch(resolveDataUrl("game-achievements.json"), { signal: ctrl.signal }).then((r) => {
         if (!r.ok) throw new Error(`加载成就配置失败 (HTTP ${r.status})`);
         return r.json() as Promise<GameAchievements>;
       }),
     ])
       .then(([cat, cols, achs]) => {
         if (!active) return;
+        window.clearTimeout(slowTimer);
+        window.clearTimeout(abortTimer);
         setCatalog(cat);
         setCollections(cols);
         setAchievements(achs);
@@ -185,12 +197,23 @@ export default function App() {
       })
       .catch((err) => {
         if (!active) return;
-        setLoadError(err instanceof Error ? err.message : "数据加载失败");
+        window.clearTimeout(slowTimer);
+        window.clearTimeout(abortTimer);
+        const msg =
+          err instanceof DOMException && err.name === "AbortError"
+            ? "曲库数据加载超时，请检查网络连接后重试"
+            : err instanceof Error
+              ? err.message
+              : "数据加载失败";
+        setLoadError(msg);
       });
     return () => {
       active = false;
+      window.clearTimeout(slowTimer);
+      window.clearTimeout(abortTimer);
+      ctrl.abort();
     };
-  }, []);
+  }, [reloadTick]);
 
   const flashToast = useCallback((msg: string) => {
     setToast(msg);
@@ -669,8 +692,15 @@ export default function App() {
         <h1>RhythmCards</h1>
         <p className="err-text">{loadError}</p>
         <p className="detail-subtle">
-          请先在仓库根目录运行 <code>python -B -X utf8 -m scripts.export_game_data</code> 生成导出数据。
+          首次打开需下载约 1.8 MB 曲库数据，移动端或弱网环境下偶发超时时可点击重试。
         </p>
+        <button
+          type="button"
+          className="primary-btn"
+          onClick={() => setReloadTick((n) => n + 1)}
+        >
+          重新加载
+        </button>
       </div>
     );
   }
@@ -683,6 +713,9 @@ export default function App() {
         </div>
         <h1>RhythmCards</h1>
         <p className="detail-subtle">正在加载 4,211 首真实音游曲库、453 组收集组合与 102 项成就…</p>
+        {loadSlow && (
+          <p className="detail-subtle">曲库压缩包约 1.8 MB，移动端网络较慢时请稍候…</p>
+        )}
       </div>
     );
   }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FamilyId, GameCard, GameCatalog, PreloadedCardAsset, PullCardResult } from "../types";
-import { resolveCoverUrl } from "../media/preloader";
+import { getCoverCandidates } from "../media/preloader";
 import { SixAxisChart } from "./SixAxisChart";
 
 const IIDX_PALETTE: Record<string, [string, string]> = {
@@ -60,18 +60,7 @@ export function CardCoverArt({
   preloaded?: PreloadedCardAsset;
   className?: string;
 }) {
-  const candidates =
-    preloaded !== undefined
-      ? preloaded.coverMode === "image" && preloaded.coverSrc
-        ? [preloaded.coverSrc]
-        : []
-      : Array.from(
-          new Set(
-            [resolveCoverUrl(card.cover), resolveCoverUrl(card.coverFallback)].filter(
-              (u): u is string => Boolean(u)
-            )
-          )
-        );
+  const candidates = getCoverCandidates(card, preloaded);
   const stateKey = `${card.id}|${candidates.join("|")}`;
   const [failedState, setFailedState] = useState<{ key: string; idx: number }>({
     key: stateKey,

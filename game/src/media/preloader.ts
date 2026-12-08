@@ -20,35 +20,74 @@ export function resolveCoverUrl(raw: string | null, baseUrl = import.meta.env.BA
   return raw;
 }
 
+export function getCoverCandidates(
+  card: Pick<GameCard, "cover" | "coverFallback">,
+  preloaded?: PreloadedCardAsset,
+  baseUrl = import.meta.env.BASE_URL
+): string[] {
+  const direct = [
+    resolveCoverUrl(card.cover, baseUrl),
+    resolveCoverUrl(card.coverFallback, baseUrl),
+  ].filter((u): u is string => Boolean(u));
+
+  if (preloaded !== undefined) {
+    if (preloaded.coverMode === "image" && preloaded.coverSrc) {
+      return Array.from(new Set([preloaded.coverSrc, ...direct]));
+    }
+    if (preloaded.coverFallbackReason === "no_cover_url") {
+      return [];
+    }
+  }
+  return Array.from(new Set(direct));
+}
+
+// Keep recent decoded Image instances alive so mobile Safari/Chrome doesn't evict them before reveal mounts
+const decodedImageCache: HTMLImageElement[] = [];
+function retainDecodedImage(img: HTMLImageElement): void {
+  decodedImageCache.push(img);
+  if (decodedImageCache.length > 24) {
+    decodedImageCache.shift();
+  }
+}
+
 function loadAndDecodeImage(url: string, timeoutMs: number): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.referrerPolicy = "no-referrer";
     let done = false;
+    const cleanup = () => {
+      window.clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+    };
     const timer = window.setTimeout(() => {
       if (done) return;
       done = true;
-      img.onload = null;
-      img.onerror = null;
+      cleanup();
       reject(new Error("image_timeout"));
     }, timeoutMs);
 
     const finishOk = () => {
       if (done) return;
       done = true;
-      window.clearTimeout(timer);
+      cleanup();
+      retainDecodedImage(img);
       resolve(url);
     };
     const finishErr = (reason: string) => {
       if (done) return;
       done = true;
-      window.clearTimeout(timer);
+      cleanup();
       reject(new Error(reason));
     };
 
     img.onload = () => {
       if (typeof img.decode === "function") {
-        img.decode().then(finishOk).catch(finishOk);
+        // Never let a stalled mobile decode() fail an already-downloaded image
+        Promise.race([
+          img.decode().catch(() => {}),
+          new Promise<void>((r) => window.setTimeout(r, 800)),
+        ]).then(finishOk);
       } else {
         finishOk();
       }
@@ -280,6 +319,13 @@ export async function runPreloadGate(
     emitProgress();
   });
 
+  // Prioritize cover images on mobile networks so concurrent .m4a audio downloads don't starve large PNG covers
+  const imagesAll = Promise.allSettled(imageTasks);
+  await Promise.race([
+    imagesAll,
+    new Promise<void>((r) => window.setTimeout(r, Math.min(4000, totalBudgetMs))),
+  ]);
+
   // Per-card parallel preview resolution + audio buffering: fast hits buffer immediately!
   const audioTasks = cards.map(async (card) => {
     let url = card.preview?.[0] || null;
@@ -305,15 +351,16 @@ export async function runPreloadGate(
     emitProgress();
   });
 
-  const allWork = Promise.allSettled([fontTask, ...imageTasks, ...audioTasks]);
+  const allWork = Promise.allSettled([fontTask, imagesAll, ...audioTasks]);
   let timedOut = false;
+  const remainingBudgetMs = Math.max(0, totalBudgetMs - (performance.now() - startedAt));
   await Promise.race([
     allWork,
     new Promise<void>((resolve) => {
       window.setTimeout(() => {
         timedOut = true;
         resolve();
-      }, totalBudgetMs);
+      }, remainingBudgetMs);
     }),
   ]);
 

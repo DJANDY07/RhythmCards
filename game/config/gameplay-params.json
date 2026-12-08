@@ -104,11 +104,11 @@
   },
   "preload_gate": {
     "min_display_ms": 350,
-    "image_timeout_ms": 6000,
+    "image_timeout_ms": 10000,
     "audio_timeout_ms": 8000,
     "font_timeout_ms": 3000,
-    "total_timeout_single_ms": 6000,
-    "total_timeout_ten_ms": 12000
+    "total_timeout_single_ms": 9000,
+    "total_timeout_ten_ms": 16000
   },
   "reveal_timing": {
     "bpm_min_norm": 80,
