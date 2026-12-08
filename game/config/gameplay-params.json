@@ -1,0 +1,135 @@
+{
+  "params_version": "gameplay-params/3",
+  "rule_version": "specialty-rarity/2",
+  "draw_rule_version": "song-draw/1",
+  "tiers": ["N", "R", "SR", "SSR", "UR"],
+  "base_tier_weights": {
+    "N": 440,
+    "R": 340,
+    "SR": 160,
+    "SSR": 52,
+    "UR": 8
+  },
+  "draw_costs": {
+    "standard": { "single": 1, "ten": 10 },
+    "game": { "single": 1, "ten": 10 },
+    "theme": { "single": 2, "ten": 15 }
+  },
+  "credit_recovery": {
+    "initial_credits": 30,
+    "seconds_per_credit": 40,
+    "natural_cap": 100,
+    "daily_open_bonus": 25,
+    "collection_speed_step_songs": 500,
+    "collection_speed_step_bonus": 0.05,
+    "collection_speed_max_bonus": 0.40
+  },
+  "pity": {
+    "r_plus_every": 10,
+    "ssr_plus_every": 50
+  },
+  "protection": {
+    "unowned_weight_multiplier": 3.0,
+    "radar_unowned_weight_multiplier": 10.0,
+    "lens_family_weight_multiplier": 5.0
+  },
+  "leveling": {
+    "max_level": 50,
+    "xp_by_tier": {
+      "N": 1,
+      "R": 3,
+      "SR": 8,
+      "SSR": 20,
+      "UR": 60
+    },
+    "new_card_xp_multiplier": 2.0,
+    "xp_formula": {
+      "base": 30,
+      "per_level": 10
+    },
+    "high_tier_weight_growth_per_level": 0.006,
+    "high_tiers": ["SR", "SSR", "UR"],
+    "rewards": {
+      "every_level_credits": 5,
+      "every_3_levels_rotation": [
+        "ticket_iidx",
+        "ticket_maimai_dx",
+        "ticket_arcaea",
+        "ticket_phigros",
+        "theme_pass"
+      ],
+      "every_5_levels": { "sr_ticket": 1, "lens_rotate": 1 },
+      "every_10_levels": { "ssr_ticket": 1, "radar": 1 },
+      "max_level_50": { "ur_signal": 1, "credits": 25 }
+    }
+  },
+  "shards": {
+    "duplicate_yield": {
+      "N": 1,
+      "R": 3,
+      "SR": 10,
+      "SSR": 30,
+      "UR": 100
+    },
+    "shop_costs": {
+      "credits_10": 50,
+      "radar_1": 80,
+      "lens_1": 100
+    },
+    "craft_unlock_level": 30,
+    "craft_card_costs": {
+      "N": 20,
+      "R": 60,
+      "SR": 200,
+      "SSR": 600
+    },
+    "craft_excluded_tiers": ["UR"]
+  },
+  "resources": {
+    "credits": { "label": "投币 CREDIT", "short": "CR", "kind": "currency" },
+    "shards": { "label": "唱片碎片", "short": "碎片", "kind": "currency" },
+    "ticket_iidx": { "label": "IIDX 定向十连券", "short": "IIDX券", "kind": "game_ticket", "game": "iidx" },
+    "ticket_maimai_dx": { "label": "maimai 定向十连券", "short": "舞萌券", "kind": "game_ticket", "game": "maimai_dx" },
+    "ticket_arcaea": { "label": "Arcaea 定向十连券", "short": "Arc券", "kind": "game_ticket", "game": "arcaea" },
+    "ticket_phigros": { "label": "Phigros 定向十连券", "short": "Phi券", "kind": "game_ticket", "game": "phigros" },
+    "theme_pass": { "label": "主题通行证", "short": "通行证", "kind": "theme_ticket" },
+    "sr_ticket": { "label": "SR+ 保底升格券", "short": "SR+券", "kind": "guarantee_ticket", "min_tier": "SR" },
+    "ssr_ticket": { "label": "SSR+ 保底升格券", "short": "SSR+券", "kind": "guarantee_ticket", "min_tier": "SSR" },
+    "ur_signal": { "label": "UR 信号券", "short": "UR信号", "kind": "ur_pull" },
+    "ur_selector": { "label": "UR 自选券", "short": "UR自选", "kind": "ur_select" },
+    "radar": { "label": "新曲雷达", "short": "雷达", "kind": "booster" },
+    "lens_challenge": { "label": "挑战聚焦透镜", "short": "挑战镜", "kind": "lens", "family": "challenge" },
+    "lens_quirk": { "label": "奇异聚焦透镜", "short": "奇异镜", "kind": "lens", "family": "quirk" },
+    "lens_popularity": { "label": "人气聚焦透镜", "short": "人气镜", "kind": "lens", "family": "popularity" }
+  },
+  "preload_gate": {
+    "min_display_ms": 350,
+    "image_timeout_ms": 6000,
+    "audio_timeout_ms": 8000,
+    "font_timeout_ms": 3000,
+    "total_timeout_single_ms": 6000,
+    "total_timeout_ten_ms": 12000
+  },
+  "reveal_timing": {
+    "bpm_min_norm": 80,
+    "bpm_max_norm": 240,
+    "bpm_fallback": 150,
+    "beats_by_tier": {
+      "N": 0,
+      "R": 0,
+      "SR": 1,
+      "SSR": 2,
+      "UR": 4
+    }
+  },
+  "packs": {
+    "unlock_levels": {
+      "route": 5,
+      "era": 8,
+      "tag": 12,
+      "bpm": 15
+    },
+    "artist_pack_min_songs": 10,
+    "artist_pack_unlock_owned": 3
+  }
+}
